@@ -325,7 +325,7 @@ function initGame() {
  * y garantiza que el tablero tenga solución única por deducción lógica.
  */
 function generateBoard() {
-    const honeyProbability = [0.28, 0.42];
+    const honeyProbability = 0.42;
     const maxAttempts = 300;
 
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
@@ -333,8 +333,7 @@ function generateBoard() {
 
         let count = 0;
         for (const cell of boardList) {
-            realprob = Math.random();
-            if (honeyProbability[0] <= realprob && realprob <= honeyProbability[1]) {
+            if (Math.random() < honeyProbability) {
                 cell.hasHoney = true;
                 count++;
             }
