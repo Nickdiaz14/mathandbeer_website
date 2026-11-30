@@ -128,6 +128,15 @@ class TestNoDBRequired(unittest.TestCase):
         resp3 = self.client.get('/tutorial_0h_h1')
         self.assertEqual(resp3.status_code, 200)
 
+        resp4 = self.client.get('/busca_miel')
+        self.assertEqual(resp4.status_code, 200)
+        self.assertIn(b'honeycomb-board', resp4.data)
+        self.assertIn(b'busca_miel.js', resp4.data)
+
+        resp5 = self.client.get('/busca_miel?n=5')
+        self.assertEqual(resp5.status_code, 200)
+        self.assertIn(b'data-n="5"', resp5.data)
+
 
 class TestWithMockedDB(unittest.TestCase):
     """Tests que mockean la base de datos para probar lógica de rutas."""

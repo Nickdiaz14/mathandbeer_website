@@ -1,0 +1,288 @@
+/* ==========================================================================
+   Busca Miel — Estilos del tablero en forma de panal
+   ========================================================================== */
+
+.busca-miel-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 6px 12px 72px;
+    box-sizing: border-box;
+}
+
+/* ─── HUD superior ─── */
+.honey-hud {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 94%;
+    max-width: 460px;
+    margin: 8px auto 4px;
+}
+
+.hud-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 183, 0, 0.25);
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 600;
+    user-select: none;
+}
+
+.hud-toggle {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-color: rgba(255, 183, 0, 0.45);
+}
+
+.hud-toggle:hover {
+    background: rgba(255, 183, 0, 0.14);
+    transform: translateY(-1px);
+}
+
+.hud-toggle.flag-mode {
+    background: rgba(255, 183, 0, 0.2);
+    border-color: var(--accent-beer);
+    color: var(--accent-beer);
+    box-shadow: 0 0 12px rgba(255, 183, 0, 0.25);
+}
+
+/* ─── Contenedor del Panal ─── */
+.honeycomb-wrapper {
+    position: relative;
+    width: 98%;
+    max-width: 460px;
+    aspect-ratio: 1 / 1;
+    margin: 5px auto;
+    background: radial-gradient(circle at center, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.015) 70%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+        0 10px 36px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    padding: 12px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.honeycomb-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* ─── Celdas Hexagonales ─── */
+.honeycomb-svg,
+.hex-cell,
+.hex-shape {
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+}
+
+.hex-cell {
+    cursor: pointer;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+}
+
+.hex-shape {
+    fill: url(#hex-grad-hidden);
+    stroke: rgba(255, 183, 0, 0.42);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+
+@media (hover: hover) {
+    .hex-cell:hover .hex-shape {
+        stroke: #ffb700;
+        stroke-width: 2.8;
+        filter: drop-shadow(0 0 6px rgba(255, 183, 0, 0.45));
+    }
+
+    .hex-cell:hover {
+        transform: scale(1.045);
+    }
+
+    .hex-cell.hex-revealed:hover {
+        transform: scale(1.015);
+    }
+}
+
+.hex-cell:active {
+    transform: scale(0.95);
+}
+
+.hex-label {
+    fill: #ffffff;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* ─── Estados de celda (listos para usar desde busca_miel.js) ─── */
+
+/* Celda descubierta / segura */
+.hex-cell.hex-revealed .hex-shape {
+    fill: url(#hex-grad-revealed);
+    stroke: rgba(255, 183, 0, 0.22);
+    stroke-width: 1.5;
+}
+
+.hex-cell.hex-revealed:hover {
+    transform: scale(1.015);
+}
+
+/* Celda con miel encontrada */
+.hex-cell.hex-honey .hex-shape {
+    fill: url(#hex-grad-honey);
+    stroke: #ffe082;
+    stroke-width: 2.2;
+}
+
+.hex-cell.hex-honey .hex-label {
+    fill: #241038;
+}
+
+/* Celda marcada (bandera) */
+.hex-cell.hex-flagged .hex-shape {
+    fill: url(#hex-grad-flagged);
+    stroke: #00f2ff;
+    stroke-width: 2.4;
+}
+
+/* Celda con abeja / trampa / error */
+.hex-cell.hex-bee .hex-shape {
+    fill: url(#hex-grad-bee);
+    stroke: #ff8a80;
+    stroke-width: 2.4;
+}
+
+/* Celda seleccionada / resaltada */
+.hex-cell.hex-selected .hex-shape {
+    stroke: #ffffff;
+    stroke-width: 3;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.55));
+}
+
+/* Celda bloqueada/descartada por el jugador (sabe que no tiene miel) */
+.hex-cell.hex-blocked .hex-shape {
+    fill: rgba(15, 8, 28, 0.72);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 3;
+}
+
+.hex-cell.hex-blocked .hex-label {
+    fill: rgba(255, 255, 255, 0.28);
+}
+
+/* Celda bloqueada (sin interacción) */
+.hex-cell.hex-locked {
+    cursor: default;
+    pointer-events: none;
+}
+
+/* Todos los números usan el mismo color */
+.hex-cell.num-1 .hex-label,
+.hex-cell.num-2 .hex-label,
+.hex-cell.num-3 .hex-label,
+.hex-cell.num-4 .hex-label,
+.hex-cell.num-5 .hex-label,
+.hex-cell.num-6 .hex-label {
+    fill: #ffffff;
+}
+
+/* ─── Selector de tamaño ─── */
+.size-pills {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.size-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: all 0.2s ease;
+}
+
+.size-pill:hover {
+    color: #ffffff;
+    border-color: rgba(255, 183, 0, 0.5);
+}
+
+.size-pill.active {
+    color: #160927;
+    background: var(--accent-beer);
+    border-color: var(--accent-beer);
+    font-weight: 700;
+    box-shadow: 0 0 12px rgba(255, 183, 0, 0.35);
+}
+
+/* ─── Animación de error en celda SVG ─── */
+@keyframes hexShake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-4px);
+    }
+
+    50% {
+        transform: translateX(4px);
+    }
+
+    75% {
+        transform: translateX(-4px);
+    }
+}
+
+.hex-cell.hex-shake {
+    animation: hexShake 0.4s ease;
+}
+
+@media (max-width: 480px) {
+    .honeycomb-wrapper {
+        padding: 8px;
+        border-radius: 16px;
+    }
+
+    .hud-pill {
+        padding: 5px 11px;
+        font-size: 0.82rem;
+    }
+}

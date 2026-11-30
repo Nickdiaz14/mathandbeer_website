@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% set active_page = 'games' %}
+
+{% block page_title %}Busca Miel | Math and Beer{% endblock %}
+{% block meta_description %}Juega Busca Miel en un tablero en forma de panal y compite con tus amigos en Math & Beer{% endblock %}
+{% block meta_viewport %}width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, height=device-height, user-scalable=no{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/games.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/busca_miel.css') }}">
+{% endblock %}
+{% block body_attrs %}data-n="{{ n }}"{% endblock %}
+
+{% block content %}
+<main>
+    <div id="countdown-overlay" class="fade-out"></div>
+
+    <div class="busca-miel-container">
+        <h1 id="title" class="title first-row">Busca Miel</h1>
+        <h2 id="timer" class="title small">00:00.00</h2>
+
+        <!-- HUD superior (contador de miel) -->
+        <div class="honey-hud">
+            <div class="hud-pill" title="Celdas marcadas como miel / total">
+                <span class="hud-icon">🍯</span>
+                <span id="honey-counter">0 / 0</span>
+            </div>
+        </div>
+
+        <!-- Tablero en forma de panal (generado dinámicamente en SVG por busca_miel.js) -->
+        <div class="honeycomb-wrapper">
+            <svg id="honeycomb-board" class="honeycomb-svg" role="grid" aria-label="Tablero Busca Miel en forma de panal"></svg>
+        </div>
+    </div>
+
+    <button id="back" class="back" type="button"><i class="fa-solid fa-arrow-left"></i></button>
+    <button id="recharge" class="recharge" type="button"><i class="fa-solid fa-rotate-left"></i></button>
+    <button class="game_info" type="button" data-bs-toggle="modal" data-bs-target="#modal-reglas">
+        <i class="fa-solid fa-info"></i>
+    </button>
+
+    <!-- Modal de Reglas -->
+    <div class="modal fade" id="modal-reglas" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content bg-dark text-light overflow-auto">
+                <div class="modal-header displayColumn title fs-3">Busca Miel</div>
+                <div class="modal-body">
+                    <p class="modalContent">{{ c.summary }}</p>
+                    <h3>Reglas:</h3>
+                    <ul>
+                        {% for ndx, rule in c.rules.items() %}
+                        <li class="modalContent">{{ rule }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="modal-footer myButtons">
+                    <button type="button" class="btn btn-secondary"
+                        onclick="bootstrap.Modal.getInstance(document.getElementById('modal-reglas')).hide()">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{{ url_for('static', filename='scripts/game_info.js') }}"></script>
+    <script src="{{ url_for('static', filename='scripts/busca_miel.js') }}"></script>
+{% endblock %}
