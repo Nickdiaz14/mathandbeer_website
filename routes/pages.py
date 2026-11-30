@@ -332,6 +332,14 @@ def page_kenken():
 def page_tutorial_kenken():
     return render_template('tutorial_kenken.html')
 
+@pages_bp.route('/busca_miel')
+def page_busca_miel():
+    n = request.args.get('n', default=4, type=int)
+    if n not in (3, 4, 5, 6):
+        n = 4
+    reglas = _load_reglas()
+    return render_template('busca_miel.html', c=reglas.get("busca_miel", {}), n=n)
+
 @pages_bp.route('/leaderboard')
 def page_leaderboard():
     game = request.args.get('game')

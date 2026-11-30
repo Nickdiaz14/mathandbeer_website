@@ -56,6 +56,12 @@
         {% endif %}
         
         <div class="grid_container menu_games">
+            <button class="game" onclick="window.location.href='/0h_h1_tt'">
+                <span class="game_text_out">¡Jugar!</span>
+                <img src="{{ url_for('static', filename='images/games/time_trial.png') }}" alt="" class="game_img" loading="lazy">
+                <span class="game_text">Contrarreloj 0h-h1</span>
+            </button>
+
             <button class="game" data-bs-toggle="modal" data-bs-target="#0h-h1-size">
                 <span class="game_text_out">¡Jugar!</span>
                 <img src="{{ url_for('static', filename='images/games/0h-h1.png') }}" alt="" class="game_img" loading="lazy">
@@ -68,22 +74,22 @@
                 <span class="game_text">Secuenzo</span>
             </button>
 
-            <button class="game" onclick="window.location.href='/knight'">
-                <span class="game_text_out">¡Jugar!</span>
-                <img src="{{ url_for('static', filename='images/games/knight.png') }}" alt="" class="game_img" loading="lazy">
-                <span class="game_text">Salto Real</span>
-            </button>
-
             <button class="game" data-bs-toggle="modal" data-bs-target="#cuentamania-size">
                 <span class="game_text_out">¡Jugar!</span>
                 <img src="{{ url_for('static', filename='images/games/cuentamania.png') }}" alt="" class="game_img" loading="lazy">
                 <span class="game_text">CuentaManía</span>
             </button>
 
-            <button class="game" onclick="window.location.href='/0h_h1_tt'">
+            <button class="game" onclick="window.location.href='/knight'">
+                <span class="game_text_out">¡Jugar!</span>
+                <img src="{{ url_for('static', filename='images/games/knight.png') }}" alt="" class="game_img" loading="lazy">
+                <span class="game_text">Salto Real</span>
+            </button>
+
+            <button class="game" onclick="window.location.href='/knight_tt'">
                 <span class="game_text_out">¡Jugar!</span>
                 <img src="{{ url_for('static', filename='images/games/time_trial.png') }}" alt="" class="game_img" loading="lazy">
-                <span class="game_text">Contrarreloj 0h-h1</span>
+                <span class="game_text">Contrarreloj Salto Real</span>
             </button>
 
             <button class="game" data-bs-toggle="modal" data-bs-target="#0h-n0-size">
@@ -98,17 +104,31 @@
                 <span class="game_text">Nerdle</span>
             </button>
 
-            <button class="game" onclick="window.location.href='/knight_tt'">
-                <span class="game_text_out">¡Jugar!</span>
-                <img src="{{ url_for('static', filename='images/games/time_trial.png') }}" alt="" class="game_img" loading="lazy">
-                <span class="game_text">Contrarreloj Salto Real</span>
-            </button>
-
             <button class="game" data-bs-toggle="modal" data-bs-target="#kenken-size">
                 <span class="game_text_out">¡Jugar!</span>
                 <img src="{{ url_for('static', filename='images/games/kenken.png') }}" alt="" class="game_img" loading="lazy">
                 <span class="game_text">KenKen</span>
             </button>
+
+            <button class="game" data-bs-toggle="modal" data-bs-target="#busca-miel-size">
+                <span class="game_text_out">¡Jugar!</span>
+                <img src="{{ url_for('static', filename='images/games/0h-h1.png') }}" alt="" class="game_img" loading="lazy">
+                <span class="game_text">Busca Miel</span>
+            </button>
+        </div>
+
+        <!-- Modal Busca Miel -->
+        <div class="modal fade" id="busca-miel-size" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content size-modal-content">
+                    <p class="size-modal-title">Elige el tamaño</p>
+                    <div class="size-modal-btns">
+                        <button class="size-modal-btn" onclick="window.location.href='/busca_miel?n=3'">S<br><small>19 celdas</small></button>
+                        <button class="size-modal-btn" onclick="window.location.href='/busca_miel?n=4'">M<br><small>37 celdas</small></button>
+                        <button class="size-modal-btn" onclick="window.location.href='/busca_miel?n=5'">L<br><small>61 celdas</small></button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Modal 0h-h1 -->

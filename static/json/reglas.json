@@ -81,6 +81,17 @@
                 "r4": "Los números dentro de cada jaula deben producir el valor objetivo al aplicar la operación matemática indicada (en cualquier orden).",
                 "r5": "Las jaulas de una sola celda no requieren operador; simplemente se rellena con el valor objetivo."
             }
+        },
+        "busca_miel": {
+            "summary": "Encuentra todas las celdas con miel siguiendo los números del panal.",
+            "rules": {
+                "r1": "Cada celda muestra un número: indica cuántas de sus celdas vecinas (hasta 6) contienen miel.",
+                "r2": "Haz clic una vez en una celda para marcarla como miel (amarilla).",
+                "r3": "Haz clic otra vez para marcarla como vacía (atenuada, útil para descartar).",
+                "r4": "Haz clic una tercera vez para regresar al estado inicial.",
+                "r5": "En PC, clic derecho marca directamente como vacía.",
+                "r6": "El juego termina cuando todas las celdas con miel están marcadas correctamente."
+            }
         }
     }
 ]

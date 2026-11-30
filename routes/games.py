@@ -9,6 +9,7 @@ _VALID_0HH1  = {4, 6, 8, 10}
 _VALID_0HN0  = {4, 5}
 _VALID_NERDLE = {6, 8, 10}
 _VALID_KENKEN = {4, 5}
+_VALID_BUSCA_MIEL = {3, 4, 5}
 
 def generate_kenken(size, seed_val):
     """Generador procedural determinista de KenKen basado en Latin Squares."""
@@ -120,6 +121,94 @@ def generate_kenken(size, seed_val):
         'solution': grid
     }
 
+
+_HEX_DIRECTIONS = ((1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1))
+
+
+def _is_busca_miel_solvable(cells_map):
+    """Verifica que el panal tenga inicio trivial y solución única por lógica."""
+    has_trivial_start = False
+    for (q, r), cell in cells_map.items():
+        nb_count = sum(1 for dq, dr in _HEX_DIRECTIONS if (q + dq, r + dr) in cells_map)
+        if cell['value'] == 0 or cell['value'] == nb_count:
+            has_trivial_start = True
+            break
+    if not has_trivial_start:
+        return False
+
+    state = {coord: 0 for coord in cells_map}
+    progress = True
+    while progress:
+        progress = False
+        for (q, r), cell in cells_map.items():
+            unknown = []
+            known_honey = 0
+            for dq, dr in _HEX_DIRECTIONS:
+                nb = (q + dq, r + dr)
+                if nb not in cells_map:
+                    continue
+                if state[nb] == 0:
+                    unknown.append(nb)
+                elif state[nb] == 1:
+                    known_honey += 1
+
+            if not unknown:
+                continue
+
+            remaining = cell['value'] - known_honey
+            if remaining == len(unknown):
+                for nb in unknown:
+                    state[nb] = 1
+                progress = True
+            elif remaining == 0:
+                for nb in unknown:
+                    state[nb] = -1
+                progress = True
+
+    return all(val != 0 for val in state.values())
+
+
+def generate_busca_miel(size, seed_val):
+    """Generador procedural determinista de Busca Miel para el reto diario."""
+    rng = random.Random(seed_val)
+    radius = size - 1
+    coords = [
+        (q, r)
+        for r in range(-radius, radius + 1)
+        for q in range(max(-radius, -r - radius), min(radius, -r + radius) + 1)
+    ]
+
+    for _ in range(300):
+        cells_map = {}
+        total_honey = 0
+        for q, r in coords:
+            has_honey = rng.random() < 0.42
+            if has_honey:
+                total_honey += 1
+            cells_map[(q, r)] = {'q': q, 'r': r, 'has_honey': has_honey, 'value': 0}
+
+        if total_honey == 0:
+            continue
+
+        for (q, r), cell in cells_map.items():
+            cell['value'] = sum(
+                1 for dq, dr in _HEX_DIRECTIONS
+                if (q + dq, r + dr) in cells_map and cells_map[(q + dq, r + dr)]['has_honey']
+            )
+
+        if _is_busca_miel_solvable(cells_map):
+            return {
+                'size': size,
+                'total_honey': total_honey,
+                'cells': [cells_map[coord] for coord in coords]
+            }
+
+    return {
+        'size': size,
+        'total_honey': total_honey,
+        'cells': [cells_map[coord] for coord in coords]
+    }
+
 @games_bp.route('/kenken/play', methods=['POST'])
 def get_cond_ini_kenken():
     n = request.json.get('n')
@@ -151,6 +240,14 @@ def get_cond_ini_nerdle():
         return jsonify({'error': 'Tamaño inválido'}), 400
     boards = BOARDS[f'igualdades{n}']
     return jsonify({'equalities': boards[random.randint(0, len(boards) - 1)]})
+
+@games_bp.route('/busca_miel/play', methods=['POST'])
+def get_cond_ini_busca_miel():
+    n = request.json.get('n')
+    if n not in _VALID_BUSCA_MIEL:
+        return jsonify({'error': 'Tamaño inválido'}), 400
+    seed = random.randint(0, 1000000)
+    return jsonify(generate_busca_miel(n, seed))
 
 @games_bp.route('/leaderboard/submit', methods=['POST'])
 def update_leaderboard():

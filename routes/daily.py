@@ -26,7 +26,10 @@ DAILY_GAMES = [
     ('nerdle', 8, 'Nerdle Standard'),
     ('nerdle', 10, 'Nerdle Maxi'),
     ('kenken', 4, 'KenKen 4×4'),
-    ('kenken', 5, 'KenKen 5×5')
+    ('kenken', 5, 'KenKen 5×5'),
+    ('busca_miel', 3, 'Busca Miel - S'),
+    ('busca_miel', 4, 'Busca Miel - M'),
+    ('busca_miel', 5, 'Busca Miel - L')
 ]
 
 
@@ -104,6 +107,10 @@ def _generate_daily_board(game_type, game_size, seed):
     elif game_type == 'kenken':
         from routes.games import generate_kenken
         return generate_kenken(game_size, seed)
+
+    elif game_type == 'busca_miel':
+        from routes.games import generate_busca_miel
+        return generate_busca_miel(game_size, seed)
 
     return None
 
