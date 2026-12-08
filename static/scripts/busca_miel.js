@@ -24,6 +24,7 @@ let boardRows = [];          // Filas de arriba hacia abajo
 
 let totalHoney = 0;          // Total de celdas con miel en el tablero actual
 let solved = false;
+let isLoading = false;
 let timerInterval = null;
 let centisecondsElapsed = 0;
 
@@ -302,10 +303,62 @@ function stopTimer() {
    3. LÓGICA DE BUSCA MIEL
    -------------------------------------------------------------------------- */
 
-function initGame() {
+async function initGame() {
     solved = false;
     stopTimer();
-    generateBoard();
+
+    if (isDailyMode()) {
+        const userId = localStorage.getItem('userId');
+        if (!userId) {
+            window.location.href = '/register?m=Para participar en el Reto Diario primero necesitas registrarte';
+            return;
+        }
+
+        const rechargeBtn = document.getElementById('recharge');
+        if (rechargeBtn) rechargeBtn.style.display = 'none';
+
+        isLoading = true;
+        try {
+            const response = await fetch(`/api/daily?userid=${encodeURIComponent(userId)}`);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const data = await response.json();
+
+            if (data.already_played) {
+                showToast('Ya jugaste el reto diario de hoy', 'info');
+                setTimeout(() => {
+                    window.location.href = '/daily';
+                }, 1000);
+                return;
+            }
+
+            if (data.game_type !== 'busca_miel' || !data.board_data) {
+                showToast('El reto diario de hoy no corresponde a Busca Miel', 'error');
+                setTimeout(() => {
+                    window.location.href = '/daily';
+                }, 1200);
+                return;
+            }
+
+            const boardData = data.board_data;
+            if (boardData.size && Number(boardData.size) !== n) {
+                n = Number(boardData.size);
+                buildHoneycombBoard(n);
+            }
+
+            loadBoardFromData(boardData);
+            isLoading = false;
+        } catch (error) {
+            console.error('Error fetching daily board:', error);
+            isLoading = false;
+            showToast('Error al cargar el reto diario', 'error');
+            return;
+        }
+    } else {
+        generateBoard();
+    }
+
     showAllNumbers();
     updateHoneyCounter();
 
@@ -318,6 +371,24 @@ function initGame() {
     } else {
         startTimer();
     }
+}
+
+/**
+ * Carga en el tablero SVG un panal pre-generado por el servidor (ej. reto diario).
+ */
+function loadBoardFromData(boardData) {
+    resetBoardVisuals();
+    let honeyCount = 0;
+
+    for (const item of boardData.cells || []) {
+        const cell = getCell(item.q, item.r);
+        if (!cell) continue;
+        cell.hasHoney = Boolean(item.has_honey);
+        cell.value = Number(item.value) || 0;
+        if (cell.hasHoney) honeyCount++;
+    }
+
+    totalHoney = typeof boardData.total_honey === 'number' ? boardData.total_honey : honeyCount;
 }
 
 /**
@@ -443,7 +514,7 @@ function applyCellMarkVisual(cell) {
  * Clic izquierdo: alterna entre sin marcar -> miel (amarillo) -> bloqueada (descartada) -> sin marcar.
  */
 function onCellClick(cell) {
-    if (solved) return;
+    if (solved || isLoading) return;
 
     if (cell.markState === 'none') {
         cell.markState = 'honey';
@@ -462,7 +533,7 @@ function onCellClick(cell) {
  * Clic derecho: marca o desmarca directamente una celda como bloqueada (no tiene miel).
  */
 function onCellRightClick(cell) {
-    if (solved) return;
+    if (solved || isLoading) return;
 
     cell.markState = cell.markState === 'blocked' ? 'none' : 'blocked';
     applyCellMarkVisual(cell);
@@ -501,7 +572,6 @@ function checkWin() {
  * Guarda el tiempo en localStorage y lo envía al leaderboard del servidor.
  */
 function saveRecord() {
-
     const isDaily = isDailyMode();
     const groupId = getGroupId();
     const submitUrl = isDaily ? '/api/daily/submit' : '/leaderboard/submit';
@@ -517,7 +587,13 @@ function saveRecord() {
             group_id: groupId
         })
     })
-        .then(response => response.json())
+        .then(async response => {
+            const data = await response.json();
+            if (!response.ok || (isDaily && data.success === false)) {
+                throw new Error(data.message || data.error || 'Error al guardar resultado');
+            }
+            return data;
+        })
         .then(data => {
             if (isDaily) {
                 if (data.consumed_freeze) {
@@ -534,4 +610,8 @@ function saveRecord() {
                 window.location.href = `/leaderboard?game=BM${n}&name=Busca Miel - ${sizeLabel}&better=${data.better}&type=1&record=${centisecondsElapsed}${groupParam}`;
             }
         })
+        .catch(error => {
+            console.error('Error submitting score:', error);
+            showToast(error.message || 'Error al guardar puntuación', 'error');
+        });
 }

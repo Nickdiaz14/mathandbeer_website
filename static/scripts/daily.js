@@ -113,6 +113,8 @@ function showPlayButton(data) {
             url = `/nerdle?n=${data.game_size}&daily=true`;
         } else if (data.game_type === 'kenken') {
             url = `/kenken?n=${data.game_size}&daily=true`;
+        } else if (data.game_type === 'busca_miel') {
+            url = `/busca_miel?n=${data.game_size}&daily=true`;
         }
         window.location.href = url;
     };

@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch, MagicMock
 from app import create_app
-from routes.games import generate_kenken
+from routes.games import generate_kenken, generate_busca_miel, _is_busca_miel_solvable
 from routes.daily import _get_daily_seed, _get_daily_game
 
 
@@ -75,6 +75,19 @@ class TestNoDBRequired(unittest.TestCase):
         g2 = generate_kenken(4, seed_val=1234)
         self.assertEqual(g1['solution'], g2['solution'])
         self.assertEqual(len(g1['cages']), len(g2['cages']))
+
+    def test_busca_miel_generator_sizes_and_solvable(self):
+        """El generador de Busca Miel produce panales válidos, deterministas y resolubles."""
+        expected_cells = {3: 19, 4: 37, 5: 61}
+        for size, total_cells in expected_cells.items():
+            b1 = generate_busca_miel(size, seed_val=2026)
+            b2 = generate_busca_miel(size, seed_val=2026)
+            self.assertEqual(b1, b2)
+            self.assertEqual(b1['size'], size)
+            self.assertEqual(len(b1['cells']), total_cells)
+            self.assertGreater(b1['total_honey'], 0)
+            cmap = {(c['q'], c['r']): c for c in b1['cells']}
+            self.assertTrue(_is_busca_miel_solvable(cmap))
 
     def test_daily_seed_deterministic(self):
         """El seed del reto diario es estable en el mismo día."""
@@ -230,6 +243,41 @@ class TestAPIEndpoints(unittest.TestCase):
                                     json={'n': 5},
                                     content_type='application/json')
         self.assertEqual(response.status_code, 400)
+
+    @patch('routes.daily._get_daily_game', return_value=('busca_miel', 3, 'Busca Miel - S'))
+    @patch('routes.daily._get_daily_seed', return_value=777)
+    def test_daily_api_busca_miel(self, mock_seed, mock_game):
+        """GET /api/daily devuelve el tablero estructurado de Busca Miel."""
+        response = self.client.get('/api/daily')
+        self.assertEqual(response.status_code, 200)
+        body = response.get_json()
+        self.assertEqual(body['game_type'], 'busca_miel')
+        self.assertEqual(body['game_size'], 3)
+        self.assertEqual(body['record_type'], 'time')
+        self.assertEqual(body['board_data']['size'], 3)
+        self.assertEqual(len(body['board_data']['cells']), 19)
+
+    @patch('routes.daily.release_connection')
+    @patch('routes.daily.get_connection')
+    @patch('routes.daily._get_daily_game', return_value=('busca_miel', 3, 'Busca Miel - S'))
+    def test_daily_submit_busca_miel(self, mock_game, mock_get_conn, mock_release):
+        """POST /api/daily/submit guarda el tiempo de Busca Miel correctamente."""
+        from routes.daily import _get_bogota_date
+        today_date = _get_bogota_date()
+        cursor = MagicMock()
+        cursor.fetchone.side_effect = [None, (0,), None, None, (0,), (0,), (1,)]
+        cursor.fetchall.side_effect = [[(today_date,)], []]
+        conn = MagicMock()
+        conn.cursor.return_value = cursor
+        mock_get_conn.return_value = conn
+
+        response = self.client.post('/api/daily/submit',
+                                    json={'userid': 'u-test', 'record': 1234},
+                                    content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        body = response.get_json()
+        self.assertTrue(body['success'])
+        self.assertEqual(body['position'], 1)
 
 
 if __name__ == '__main__':
