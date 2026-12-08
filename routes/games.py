@@ -178,6 +178,7 @@ def generate_busca_miel(size, seed_val):
         for q in range(max(-radius, -r - radius), min(radius, -r + radius) + 1)
     ]
 
+    last_valid_board = None
     for _ in range(300):
         cells_map = {}
         total_honey = 0
@@ -196,16 +197,31 @@ def generate_busca_miel(size, seed_val):
                 if (q + dq, r + dr) in cells_map and cells_map[(q + dq, r + dr)]['has_honey']
             )
 
-        if _is_busca_miel_solvable(cells_map):
-            return {
-                'size': size,
-                'total_honey': total_honey,
-                'cells': [cells_map[coord] for coord in coords]
-            }
+        last_valid_board = {
+            'size': size,
+            'total_honey': total_honey,
+            'cells': [cells_map[coord] for coord in coords]
+        }
 
+        if _is_busca_miel_solvable(cells_map):
+            return last_valid_board
+
+    if last_valid_board is not None:
+        return last_valid_board
+
+    # Fallback determinista garantizado si todos los intentos tuvieran 0 celdas con miel
+    cells_map = {
+        (q, r): {'q': q, 'r': r, 'has_honey': (i == 0), 'value': 0}
+        for i, (q, r) in enumerate(coords)
+    }
+    for (q, r), cell in cells_map.items():
+        cell['value'] = sum(
+            1 for dq, dr in _HEX_DIRECTIONS
+            if (q + dq, r + dr) in cells_map and cells_map[(q + dq, r + dr)]['has_honey']
+        )
     return {
         'size': size,
-        'total_honey': total_honey,
+        'total_honey': 1,
         'cells': [cells_map[coord] for coord in coords]
     }
 
